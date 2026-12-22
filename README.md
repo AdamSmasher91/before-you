@@ -16,7 +16,7 @@ Most teams have a page that everyone copies: a partner proposal, a statement of 
   - sections most copies added ("Data and security")
   - lines everyone rewrites in their own words (the customer name)
 - Each suggestion shows how many copies did it and the notes people left when they saved the change ("Legal: escrow is only offered with on-prem controllers"). Apply it in one click, or keep the line as it is.
-- **On the original**, the owner sees the same picture from the other side ("This page has been copied 7 times. Most copies change 4 things.") and can fix the original once, so the next person starts from a better page.
+- **On the original**, the owner sees the same picture from the other side ("This page has been copied 7 times. Most copies change 5 things.") and can fix the original once, so the next person starts from a better page.
 - **In Rovo**, the Before You agent answers "Is this page ready to send?" from the same data. The same tools are exposed through the Atlassian MCP server for outside agents.
 
 ## How it works
@@ -27,7 +27,7 @@ Most teams have a page that everyone copies: a partner proposal, a statement of 
 4. Reads run as the person viewing the page, so only pages they can open are counted. The app edits a page only when someone presses a button on that page, and saves a normal version with a note saying what changed and why.
 5. Results are cached per page version, so a page view costs a few reads.
 
-Forge modules: `confluence:pageBanner` and `confluence:globalPage` (UI Kit), `trigger`, `action` x2, `rovo:agent`, `rovo:skill`, `rovo:mcp`. Runs on Atlassian; no data leaves the platform.
+Forge modules: `confluence:pageBanner` and `confluence:globalPage` (UI Kit), `trigger`, `action` x2, `rovo:agent`, `rovo:skill`, `rovo:mcp`. Runs on Atlassian; the app sends no data to servers outside Atlassian.
 
 ## Try it
 

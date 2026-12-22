@@ -3,9 +3,23 @@ import * as cf from './confluence.js';
 import * as store from './store.js';
 import { MASTER_TITLE, MASTER_BODY, PARENT_TITLE, PARENT_BODY, COPIES, copyTitle, applyStep } from './sample-data.js';
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Confluence answers 409 when two writes touch the same parent at once; wait and try again.
+async function retry409(fn, tries = 3) {
+  for (let i = 1; ; i += 1) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (e.status !== 409 || i >= tries) throw e;
+      await sleep(800 * i);
+    }
+  }
+}
+
 async function createUnique(who, args, tag) {
   try {
-    return await cf.createPage(who, { ...args, title: tag ? `${args.title} ${tag}` : args.title });
+    return await retry409(() => cf.createPage(who, { ...args, title: tag ? `${args.title} ${tag}` : args.title }));
   } catch (e) {
     if (e.status === 400 && !tag && /title/i.test(e.message)) return null;
     throw e;
@@ -23,15 +37,20 @@ export async function createSample(who, spaceId) {
     parent = await createUnique(who, { spaceId, parentId: space.homepageId, title: PARENT_TITLE, storage: PARENT_BODY }, tag);
   }
   const master = await createUnique(who, { spaceId, parentId: parent.id, title: MASTER_TITLE, storage: MASTER_BODY }, tag);
+  // Create the pages one at a time (parallel creates under one parent conflict), then edit them in parallel.
+  const created = [];
+  for (const c of COPIES) {
+    created.push({ c, p: await createUnique(who, { spaceId, parentId: parent.id, title: copyTitle(c.customer), storage: MASTER_BODY }, tag) });
+  }
   const copies = await Promise.all(
-    COPIES.map(async (c) => {
-      const p = await createUnique(who, { spaceId, parentId: parent.id, title: copyTitle(c.customer), storage: MASTER_BODY }, tag);
+    created.map(async ({ c, p }, i) => {
+      await sleep(150 * i);
       let storage = MASTER_BODY;
       let version = p.version?.number ?? 1;
       for (const step of c.steps) {
         storage = applyStep(storage, step);
         version += 1;
-        await cf.updatePage(who, p.id, { title: p.title, storage, version, message: step.msg });
+        await retry409(() => cf.updatePage(who, p.id, { title: p.title, storage, version, message: step.msg }));
       }
       return p;
     }),

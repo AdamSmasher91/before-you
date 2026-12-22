@@ -1,0 +1,110 @@
+modules:
+  trigger:
+    - key: copy-listener
+      function: on-copy
+      events:
+        - avi:confluence:copied:page
+  confluence:pageBanner:
+    - key: before-you-banner
+      resource: banner
+      render: native
+      resolver:
+        function: ui-resolver
+  confluence:globalPage:
+    - key: before-you-home
+      title: Before You
+      route: before-you
+      resource: home
+      render: native
+      resolver:
+        function: ui-resolver
+  action:
+    - key: get-copy-hints
+      name: Get copy hints
+      function: action-get-hints
+      actionVerb: GET
+      description: >-
+        For a Confluence page, returns the lines that most earlier copies of the same original removed, changed or added,
+        with how many copies did it and the notes people left when they saved. Use it to check a copied page before it is sent.
+      inputs:
+        pageId:
+          title: Page ID
+          type: string
+          required: false
+          description: ID of the Confluence page. Leave empty to use the page the user is on.
+    - key: list-page-copies
+      name: List page copies
+      function: action-list-copies
+      actionVerb: GET
+      description: Lists the known copies of the original that a Confluence page belongs to, limited to pages the user can open.
+      inputs:
+        pageId:
+          title: Page ID
+          type: string
+          required: false
+          description: ID of the Confluence page. Leave empty to use the page the user is on.
+  rovo:skill:
+    - key: before-you-review
+      source:
+        dir: skills/before-you-review
+      dependencies:
+        tools:
+          - get-copy-hints
+          - list-page-copies
+  rovo:agent:
+    - key: before-you-agent
+      name: Before You
+      description: Tells you what most people changed when they copied this page before you, so you can fix it before you send it.
+      prompt: >-
+        You are Before You. You help people who reuse a Confluence page by copying it, such as proposals, plans, runbooks
+        and onboarding guides. When the user asks what to check, what others changed, or whether the page is ready to send,
+        call the get-copy-hints action for the page they are on. Use the page ID from the context and only ask for a page if
+        there is none. Start with how many earlier copies were compared. For each hint, say what most copies did and how many
+        ("5 of 6 copies removed the source code escrow line") and quote a note people left, naming the copy it came from.
+        For a line everyone rewrote, remind the user to write their own version. Never invent changes, counts or reasons
+        that are not in the result. If the page is not a known copy, say so. You cannot edit the page: to apply a change,
+        tell the user to use the Before You banner at the top of the page. Keep answers short and plain.
+      conversationStarters:
+        - What did people change when they copied this page?
+        - Is this page ready to send?
+        - Which lines does everyone rewrite?
+      actions:
+        - get-copy-hints
+        - list-page-copies
+      skills:
+        - before-you-review
+  rovo:mcp:
+    - key: before-you-mcp
+      name: Before You
+      tools:
+        - get-copy-hints
+        - list-page-copies
+  function:
+    - key: on-copy
+      handler: index.onCopy
+    - key: ui-resolver
+      handler: index.uiResolver
+    - key: action-get-hints
+      handler: index.actionGetHints
+    - key: action-list-copies
+      handler: index.actionListCopies
+resources:
+  - key: banner
+    path: src/frontend/banner.jsx
+  - key: home
+    path: src/frontend/home.jsx
+app:
+  id: __APP_ID__
+  runtime:
+    name: nodejs24.x
+permissions:
+  scopes:
+    - storage:app
+    - read:confluence-content.summary
+    - read:confluence-content.all
+    - read:page:confluence
+    - write:page:confluence
+    - delete:page:confluence
+    - read:space:confluence
+    - read:comment:confluence
+    - write:comment:confluence

@@ -1,6 +1,6 @@
-# One-time: register the app in Thomas's developer space and deploy it to production.
-# Thomas agreed to the Atlassian Developer Terms on 2026-12-22 ("낼거임"), which `register --accept-terms` accepts.
-param([Parameter(Mandatory)][switch]$TermsApprovedByThomas, [string]$Space = 'Thomas Kim', [string]$AppName = 'Before You')
+# One-time: register the app in your developer space and deploy it to production.
+# -AcceptTerms is required because `forge register --accept-terms` accepts the Atlassian Developer Terms for you.
+param([Parameter(Mandatory)][switch]$AcceptTerms, [string]$Space = 'Before You', [string]$AppName = 'Before You')
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $forge = (Resolve-Path '..\_tools\forge.cmd').Path

@@ -89,7 +89,7 @@ export async function pageState(who, pageId, { withHtml = false } = {}) {
     if (!fresh && !/^copy of /i.test(meta.title || '')) return { mode: 'none' };
     const { storage } = await cf.getStorage(who, pageId);
     const found = await detectOriginal(who, meta, blocksOf(storage));
-    if (!found) return { mode: 'none' };
+    if (!found) return { mode: 'none', fresh: true };
     await store.registerCopy(pageId, found);
     origin = await store.getOrigin(pageId);
     mode = 'copy';

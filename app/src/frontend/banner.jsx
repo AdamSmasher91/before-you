@@ -155,7 +155,7 @@ const App = () => {
   }, []);
   // A brand-new copy may load before the copy event arrives: look again a couple of times.
   useEffect(() => {
-    if (st && st.mode === 'none' && tries < 2) {
+    if (st && st.mode === 'none' && st.fresh && tries < 2) {
       const t = setTimeout(() => {
         setTries(tries + 1);
         load();

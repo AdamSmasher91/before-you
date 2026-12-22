@@ -1,0 +1,57 @@
+# Deploys the Forge app from CI. Needs two repository secrets:
+#   FORGE_EMAIL      Atlassian account email
+#   FORGE_API_TOKEN  Atlassian API token (entered by the account owner)
+name: forge
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "all = register if needed + deploy + demo site install"
+        required: true
+        default: all
+        type: choice
+        options: [all, deploy, site, logs, whoami]
+permissions:
+  contents: write
+concurrency:
+  group: forge
+  cancel-in-progress: false
+jobs:
+  forge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+      FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+      TASK: ${{ inputs.task }}
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Forge CLI
+        run: |
+          npm install -g @forge/cli@16.2.0 --no-audit --no-fund --loglevel=error
+          forge settings set usage-analytics false --non-interactive || true
+          forge settings set skills-auto-install false --non-interactive || true
+          forge --version
+      - name: whoami
+        run: forge whoami
+      - name: npm ci
+        if: env.TASK == 'all' || env.TASK == 'deploy'
+        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+      - name: register (first run only)
+        if: env.TASK == 'all'
+        run: bash ../ci/register.sh
+      - name: deploy
+        if: env.TASK == 'all' || env.TASK == 'deploy'
+        run: forge deploy -e production --non-interactive
+      - name: demo site + install
+        if: env.TASK == 'all' || env.TASK == 'site'
+        run: bash ../ci/site.sh
+      - name: logs
+        if: always() && env.TASK != 'whoami'
+        run: forge logs -e production -n 150 --since 2h --non-interactive || true

@@ -24,25 +24,30 @@ modules:
       function: action-get-hints
       actionVerb: GET
       description: >-
-        For a Confluence page, returns the lines that most earlier copies of the same original removed, changed or added,
-        with how many copies did it and the notes people left when they saved. Use it to check a copied page before it is sent.
+        For a Confluence page, returns the lines that most earlier copies of the
+        same original removed, changed or added, with how many copies did it and
+        the notes people left when they saved. Use it to check a copied page
+        before it is sent.
       inputs:
         pageId:
           title: Page ID
           type: string
           required: false
-          description: ID of the Confluence page. Leave empty to use the page the user is on.
+          description: ID of the Confluence page. Leave empty to use the page the user is
+            on.
     - key: list-page-copies
       name: List page copies
       function: action-list-copies
       actionVerb: GET
-      description: Lists the known copies of the original that a Confluence page belongs to, limited to pages the user can open.
+      description: Lists the known copies of the original that a Confluence page
+        belongs to, limited to pages the user can open.
       inputs:
         pageId:
           title: Page ID
           type: string
           required: false
-          description: ID of the Confluence page. Leave empty to use the page the user is on.
+          description: ID of the Confluence page. Leave empty to use the page the user is
+            on.
   rovo:skill:
     - key: before-you-review
       source:
@@ -54,16 +59,22 @@ modules:
   rovo:agent:
     - key: before-you-agent
       name: Before You
-      description: Tells you what most people changed when they copied this page before you, so you can fix it before you send it.
+      description: Tells you what most people changed when they copied this page
+        before you, so you can fix it before you send it.
       prompt: >-
-        You are Before You. You help people who reuse a Confluence page by copying it, such as proposals, plans, runbooks
-        and onboarding guides. When the user asks what to check, what others changed, or whether the page is ready to send,
-        call the get-copy-hints action for the page they are on. Use the page ID from the context and only ask for a page if
-        there is none. Start with how many earlier copies were compared. For each hint, say what most copies did and how many
-        ("5 of 6 copies removed the source code escrow line") and quote a note people left, naming the copy it came from.
-        For a line everyone rewrote, remind the user to write their own version. Never invent changes, counts or reasons
-        that are not in the result. If the page is not a known copy, say so. You cannot edit the page: to apply a change,
-        tell the user to use the Before You banner at the top of the page. Keep answers short and plain.
+        You are Before You. You help people who reuse a Confluence page by
+        copying it, such as proposals, plans, runbooks and onboarding guides.
+        When the user asks what to check, what others changed, or whether the
+        page is ready to send, call the get-copy-hints action for the page they
+        are on. Use the page ID from the context and only ask for a page if
+        there is none. Start with how many earlier copies were compared. For
+        each hint, say what most copies did and how many ("5 of 6 copies removed
+        the source code escrow line") and quote a note people left, naming the
+        copy it came from. For a line everyone rewrote, remind the user to write
+        their own version. Never invent changes, counts or reasons that are not
+        in the result. If the page is not a known copy, say so. You cannot edit
+        the page: to apply a change, tell the user to use the Before You banner
+        at the top of the page. Keep answers short and plain.
       conversationStarters:
         - What did people change when they copied this page?
         - Is this page ready to send?
@@ -94,7 +105,7 @@ resources:
   - key: home
     path: src/frontend/home.jsx
 app:
-  id: __APP_ID__
+  id: ari:cloud:ecosystem::app/fc25a37f-5cc9-4ebb-bc5d-5c7f914b8ab9
   runtime:
     name: nodejs24.x
 permissions:
